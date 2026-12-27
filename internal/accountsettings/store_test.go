@@ -236,3 +236,26 @@ func TestCommittedReferenceSurvivesCredentialCleanupFailure(t *testing.T) {
 		t.Fatal("committed reference was lost after cleanup failed")
 	}
 }
+
+func TestContextDevRejectsUnresolvedKeyBeforeSaving(t *testing.T) {
+	s, secrets := testStore(t)
+	path := "/v1/settings/web-search"
+	for _, want := range []string{"", "valid-fixture"} {
+		if want != "" {
+			if w := callSettings(t, s, "PUT", path, `{"provider":"contextdev","apiKey":"valid-fixture"}`); w.Code != 200 {
+				t.Fatal("setup failed")
+			}
+		}
+		if w := callSettings(t, s, "PUT", path, `{"provider":"contextdev","apiKey":"prefix-${MISSING}","activate":false}`); w.Code != 400 {
+			t.Error("unresolved key saved")
+		}
+		reopened, err := Open(s.path, "alice", secrets)
+		if err != nil {
+			t.Fatal(err)
+		}
+		saved := reopened.ProviderSettings(false)
+		if saved.Entries["contextdev"].APIKey != want {
+			t.Error("invalid replacement persisted")
+		}
+	}
+}

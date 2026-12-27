@@ -23,8 +23,12 @@ type Provider struct {
 	http          *http.Client
 }
 
+func ValidAPIKey(key string) bool {
+	return key != "" && providersettings.ValidAPIKey(key) && !strings.Contains(key, "${")
+}
+
 func New(options web.Options) (web.SearchProvider, error) {
-	if options.APIKey == "" || !providersettings.ValidAPIKey(options.APIKey) || strings.Contains(options.APIKey, "${") {
+	if !ValidAPIKey(options.APIKey) {
 		return nil, errors.New("invalid Context.dev API key")
 	}
 	endpoint := options.BaseURL
