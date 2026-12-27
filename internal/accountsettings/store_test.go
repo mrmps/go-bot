@@ -184,13 +184,13 @@ func TestModelValidationAndOriginChangeRequireExplicitKey(t *testing.T) {
 func TestProviderSaveActivationRemovalAndKeyOptionalSelection(t *testing.T) {
 	s, secrets := testStore(t)
 	path := "/v1/settings/web-search"
-	for _, id := range []string{"brave", "tavily", "zhipu"} {
+	for _, id := range []string{"brave", "tavily", "zhipu", "contextdev"} {
 		w := callSettings(t, s, "PUT", path, `{"provider":"`+id+`","apiKey":"`+id+`-fixture-secret","activate":false}`)
 		if w.Code != 200 || s.ProviderSettings(false).Provider != "" {
 			t.Fatal("saving an inactive provider changed selection")
 		}
 	}
-	for _, id := range []string{"brave", "tavily", "zhipu"} {
+	for _, id := range []string{"brave", "tavily", "zhipu", "contextdev"} {
 		if w := callSettings(t, s, "PUT", path, `{"provider":"`+id+`","activate":true}`); w.Code != 200 {
 			t.Fatal("saved provider could not activate")
 		}
